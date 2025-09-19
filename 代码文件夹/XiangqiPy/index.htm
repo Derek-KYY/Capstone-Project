@@ -1,0 +1,278 @@
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=gbk">
+    <title>Derek的象棋世界</title>
+    <script type="text/javascript" src="book.js"></script>
+    <script type="text/javascript" src="position.js"></script>
+    <script type="text/javascript" src="search.js"></script>
+    <script type="text/javascript" src="board.js"></script>
+    <script type="text/javascript" src="cchess.js"></script>
+
+    <style type="text/css"><!--
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&display=swap');
+
+.title {
+  font-size: 58px;
+  font-family: 'Noto Serif SC', serif; /* Google 字体 */
+  font-weight: bold;
+  color: #aa551d; /* 橙色 */
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* 阴影效果 */
+  text-align: center;
+  margin-bottom: 20px;
+}
+    /*  美化下拉框（"谁先走", "步骤", "先走让子" 等） */
+select {
+  font-size: 16px; /* 让文字更大 */
+  font-family: 'Noto Serif SC', serif; /* 更美观的字体 */
+  width: 140px; /* 统一宽度 */
+  padding: 8px; /* 内边距 */
+  border-radius: 6px; /* 圆角 */
+  border: 2px solid #cc5500; /* 边框颜色（暗橙色） */
+  background: #f8e6d1; /* 浅棕色背景 */
+  color: #81451d; /* 深棕色字体 */
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 立体阴影 */
+  cursor: pointer; /* 鼠标变成指针 */
+  transition: all 0.3s ease-in-out;
+}
+
+/*  鼠标悬停时 */
+select:hover {
+  background: #fce5b1; /* 变亮一点 */
+  border-color: #ff6600; /* 橙色边框 */
+}
+
+
+
+
+/*  特别美化“步骤”框 */
+#selMoveList {
+  height: 200px; /* 让它更长 */
+  width: 160px;
+  background: #fffbe6; /* 浅黄色背景 */
+  border: 2px solid #cc6600;
+  font-size: 16px;
+  font-family: 'Noto Serif SC', serif;
+  color: #333;
+}
+
+
+body {
+  background: url(/XiangqiPy/images/background.gif);
+  background-position: center center; /* 居中 */
+  background-repeat: no-repeat; /* 不重复 */
+  background-size: cover; /* 适应屏幕 */
+}
+input.button {
+  font-size: 14px;
+  width: 120px;
+  height: 36px;
+  border: none;
+  border-radius: 8px; /* 圆角按钮 */
+  background: linear-gradient(to bottom, #ff6600, #cc5500); /* 渐变背景 */
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 阴影让按钮更有立体感 */
+  transition: all 0.3s ease-in-out; /* 过渡动画 */
+}
+
+/* 鼠标悬停时的效果 */
+input.button:hover {
+  background: linear-gradient(to bottom, #ff8800, #dd6600);
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.3);
+}
+
+/* 点击时按钮的效果 */
+input.button:active {
+  background: linear-gradient(to bottom, #cc4400, #aa3300);
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.4);
+  transform: scale(0.98); /* 轻微缩小模拟按下 */
+}
+
+
+span.td {
+  display: inline-block;
+}
+
+div.label {
+  font-size: 14px;
+  padding:2px;
+}
+
+/* 美化下拉菜单 */
+select {
+  font-size: 16px;
+  width: 120px;
+  padding: 8px; /* 增加内边距 */
+  border-radius: 6px; /* 圆角 */
+  border: 1px solid #ccc; /* 细边框 */
+  background: #f8f8f8; /* 轻微灰色背景 */
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 添加阴影 */
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+/* 鼠标悬停时 */
+select:hover {
+  background: #fff; /* 变成纯白 */
+  border-color: #ff6600; /* 改变边框颜色 */
+}
+
+/* 选项样式 */
+option {
+  font-size: 16px;
+  padding: 8px;
+  background: white;
+  color: #333;
+}
+
+/* 选中时高亮 */
+select:focus {
+  border-color: #ff8800;
+  box-shadow: 0px 0px 5px rgba(255, 102, 0, 0.5);
+}
+
+
+input.button {
+  font-size: 14px;
+  width: 108px;
+}
+
+label {
+  font-size: 14px;
+}
+
+    --></style>
+
+
+
+
+  </head>
+  <body>
+    <div class="title">Derek的小象棋</div>
+    <div style="height:16px"></div>
+    <div style="display: flex; justify-content: center; align-items: flex-start;">
+  <!-- 象棋棋盘 -->
+  <div id="container" style="margin-right: 20px;"></div>
+
+  <!-- 选项面板 -->
+  <div style="width: 150px; text-align: left; margin-right: 20px;">
+    <div class="label">谁先走</div>
+    <select id="selMoveMode" class="styled-select" size="3">
+      <option selected value="0">我先走</option>
+      <option value="1">电脑先走</option>
+      <option value="2">不用电脑</option>
+    </select>
+
+    <div class="label">先走让子</div>
+    <select id="selHandicap">
+      <option selected value="0">不让子</option>
+      <option value="1">让左马</option>
+      <option value="2">让双马</option>
+      <option value="3">让九子</option>
+    </select>
+
+    <input type="button" class="button" value="重新开始" onclick="restart_click()">
+    <input type="button" class="button" value="悔棋" onclick="retract_click()">
+
+    <div class="label">电脑水平</div>
+    <select id="selLevel" size="3" onchange="level_change()">
+      <option selected value="0">入门</option>
+      <option value="1">业余</option>
+      <option value="2">专业</option>
+    </select>
+  </div>
+
+  <!-- 步骤栏（新的一列） -->
+  <div style="width: 150px; text-align: left;">
+    <div class="label">步骤</div>
+    <select id="selMoveList" size="10" style="width: 140px;">
+      <option selected value="0">=== 开始 ===</option>
+    </select>
+  </div>
+</div>
+
+    <script type="text/javascript"><!--
+"use strict";
+
+var STARTUP_FEN = [
+  "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w",
+  "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKAB1R w",
+  "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/R1BAKAB1R w",
+  "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/9/1C5C1/9/RN2K2NR w",
+];
+
+function createOption(text, value, ie8) {
+  var opt = document.createElement("option");
+  opt.selected = true;
+  opt.value = value;
+  if (ie8) {
+    opt.text = text;
+  } else {
+    opt.innerHTML = text.replace(/ /g, "&nbsp;");
+  }
+  return opt;
+}
+
+var board = new Board(container, "images/", "sounds/");
+board.setSearch(16);
+board.millis = 10;
+board.computer = 1;
+board.onAddMove = function() {
+  var counter = (board.pos.mvList.length >> 1);
+  var space = (counter > 99 ? "    " : "   ");
+  counter = (counter > 9 ? "" : " ") + counter + ".";
+  var text = (board.pos.sdPlayer == 0 ? space : counter) + move2Iccs(board.mvLast);
+  var value = "" + board.mvLast;
+  try {
+    selMoveList.add(createOption(text, value, false));
+  } catch (e) {
+    selMoveList.add(createOption(text, value, true));
+  }
+  selMoveList.scrollTop = selMoveList.scrollHeight;
+};
+
+function level_change() {
+  board.millis = Math.pow(10, selLevel.selectedIndex + 1);
+}
+
+function restart_click() {
+  selMoveList.options.length = 1;
+  selMoveList.selectedIndex = 0;
+  board.computer = 1 - selMoveMode.selectedIndex;
+  board.restart(STARTUP_FEN[selHandicap.selectedIndex]);
+}
+
+function retract_click() {
+  for (var i = board.pos.mvList.length; i < selMoveList.options.length; i ++) {
+    board.pos.makeMove(parseInt(selMoveList.options[i].value));
+  }
+  board.retract();
+  selMoveList.options.length = board.pos.mvList.length;
+  selMoveList.selectedIndex = selMoveList.options.length - 1;
+}
+
+function moveList_change() {
+  if (board.result == RESULT_UNKNOWN) {
+    selMoveList.selectedIndex = selMoveList.options.length - 1;
+    return;
+  }
+  var from = board.pos.mvList.length;
+  var to = selMoveList.selectedIndex;
+  if (from == to + 1) {
+    return;
+  }
+  if (from > to + 1) {
+    for (var i = to + 1; i < from; i ++) {
+      board.pos.undoMakeMove();
+    }
+  } else {
+    for (var i = from; i <= to; i ++) {
+      board.pos.makeMove(parseInt(selMoveList.options[i].value));
+    }
+  }
+  board.flushBoard();
+}
+    --></script>
+  </body>
+</html>
